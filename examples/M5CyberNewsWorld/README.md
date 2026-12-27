@@ -22,6 +22,9 @@ The strip under the picture always says what the button does.
 News dims after 12 seconds and goes back to the clock after 30. The first press on a dimmed
 screen only brightens it.
 
+**FLIP SCREEN** in the menu turns the picture half way round, so the USB plug can be on either side.
+The choice is kept when the board is unplugged.
+
 ## WiFi
 
 The board first tries the WiFi details already saved on it. If they do not work, it opens the network

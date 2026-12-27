@@ -77,8 +77,9 @@ const int FEED_COUNT      = sizeof(FEEDS) / sizeof(FEEDS[0]);
 const int CLOCK_IDX       = FEED_COUNT;
 const int SET_TZ_IDX      = FEED_COUNT + 1;
 const int WIFI_IDX        = FEED_COUNT + 2;
-const int POWER_OFF_IDX   = FEED_COUNT + 3;
-const int MENU_ITEMS      = FEED_COUNT + 4;
+const int FLIP_IDX        = FEED_COUNT + 3;
+const int POWER_OFF_IDX   = FEED_COUNT + 4;
+const int MENU_ITEMS      = FEED_COUNT + 5;
 
 // =====================================================
 //  APP STATE
@@ -220,6 +221,7 @@ void loadSettings() {
     setTzOffset(prefs.getInt("tzminutes", 0));
     geoLocation   = prefs.getString("geoloc", "World");
     currentFeed   = prefs.getInt("feed", 0);
+    StickCP2.setFlipped(prefs.getBool("flipped", false));
     prefs.end();
     
     // Clamp feed index in case of corruption
@@ -232,6 +234,7 @@ void saveSettings() {
     prefs.putInt("tzminutes", tzOffsetMin);
     prefs.putString("geoloc", geoLocation);
     prefs.putInt("feed", currentFeed);
+    prefs.putBool("flipped", StickCP2.flipped());
     prefs.end();
 }
 
@@ -547,6 +550,17 @@ void renderMenu() {
             canvas.setTextFont(2);
             canvas.setCursor(8, y + 1);
             canvas.print("WIFI SETUP");
+
+        } else if (idx == FLIP_IDX) {
+            if (sel) {
+                canvas.fillRect(0, y, 230, ROW_H - 1, 0xF81F);
+                canvas.setTextColor(BLACK);
+            } else {
+                canvas.setTextColor(0xF81F);
+            }
+            canvas.setTextFont(2);
+            canvas.setCursor(8, y + 1);
+            canvas.print("FLIP SCREEN");
 
         } else if (idx == POWER_OFF_IDX) {
             if (sel) {
@@ -881,10 +895,10 @@ void startClock() {
 // Leaves out the network name, password and location on purpose.
 void sendStatus() {
     const char* modes[] = { "clock", "news", "menu", "loading" };
-    Serial.printf("{\"mode\":\"%s\",\"wifi\":%d,\"feed\":\"%s\",\"titles\":%d,\"current\":%d,\"http\":%d,"
+    Serial.printf("{\"mode\":\"%s\",\"wifi\":%d,\"feed\":\"%s\",\"titles\":%d,\"current\":%d,\"flipped\":%d,\"http\":%d,"
                   "\"fetch_ms\":%lu,\"free_heap\":%lu,\"min_heap\":%lu,\"uptime_s\":%lu}\n",
                   modes[appMode], WiFi.status() == WL_CONNECTED, FEEDS[currentFeed].name,
-                  shownNews(), currentNews, lastHttp, fetchMs, (unsigned long)ESP.getFreeHeap(),
+                  shownNews(), currentNews, StickCP2.flipped(), lastHttp, fetchMs, (unsigned long)ESP.getFreeHeap(),
                   (unsigned long)ESP.getMinFreeHeap(), millis() / 1000);
 }
 
@@ -1072,6 +1086,10 @@ void loop() {
             } else if (menuCursor == WIFI_IDX) {
                 if (!startWifiPortal()) connectWifi();
                 appMode = MODE_CLOCK;
+                renderUI();
+            } else if (menuCursor == FLIP_IDX) {
+                StickCP2.setFlipped(!StickCP2.flipped());
+                saveSettings();
                 renderUI();
             } else if (menuCursor == POWER_OFF_IDX) {
                 doPowerOff();

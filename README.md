@@ -63,6 +63,9 @@ The actions are `None`, `A`, `B`, `Power`, `HoldA` and `HoldB`. The last two act
 `BtnA.pressedFor(2000)` is true at once. Without this call, tap is B, double tap is power and hold is A.
 With no double tap set, a tap acts the moment you let go.
 
+To let people hold the board the other way up, call `StickCP2.setFlipped(true)` and draw the screen
+again. The sketch's own `setRotation()` keeps working as before.
+
 Then check for:
 
 - **Memory.** The Plus2 has 2 MB of extra memory and this board has none. Read big downloads in pieces.

@@ -99,6 +99,12 @@ void Device::oneButton(StickAction tap, StickAction doubleTap, StickAction hold,
   if (_started) showHint();
 }
 
+void Device::setFlipped(bool flipped) {
+  if (flipped == Display.flipped()) return;
+  Display.setFlipped(flipped);
+  if (_started) showHint();
+}
+
 void Device::showHint() {
   _hintRotation = Display.getRotation();
   Display.drawSurround(_hint);
