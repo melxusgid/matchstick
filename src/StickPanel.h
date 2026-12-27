@@ -39,6 +39,13 @@ public:
     return true;
   }
 
+  // Turns the picture half way round. What is on the glass stays until it is drawn again.
+  void setFlipped(bool flipped) {
+    _cfg.offset_rotation = flipped ? 0 : 2;
+    setRotation(_rotation);
+  }
+  bool flipped() const { return _cfg.offset_rotation == 0; }
+
   // Clears everything around the app area and writes the hint for the current rotation.
   void drawSurround(const char *hint);
 

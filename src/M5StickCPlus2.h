@@ -20,6 +20,8 @@ class Display : public lgfx::LGFX_Device {
 public:
   Display();
   void drawSurround(const char *hint) { _stickPanel.drawSurround(hint); }
+  void setFlipped(bool flipped) { _stickPanel.setFlipped(flipped); }
+  bool flipped() const { return _stickPanel.flipped(); }
 
 private:
   lgfx::Bus_SPI _bus;
@@ -175,6 +177,11 @@ public:
 
   // What the one button does from now on, and a short line to say so (none clears it).
   void oneButton(StickAction tap, StickAction doubleTap, StickAction hold, const char *hint = nullptr);
+
+  // Turns everything half way round, for holding the board the other way up. The rotation
+  // the sketch set still counts from there. Call it after begin(), then draw the screen again.
+  void setFlipped(bool flipped);
+  bool flipped() const { return Display.flipped(); }
 
   // Writes "SHOT 240 135\n" and the canvas as RGB565, low byte first. The panel cannot
   // be read, so without a canvas it writes "SHOT 0 0\n" and returns false.
