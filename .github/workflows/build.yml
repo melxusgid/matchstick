@@ -1,0 +1,27 @@
+name: Build
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sh test/run.sh
+      - run: sh examples/M5CyberNewsWorld/test/run.sh
+      - name: Install the build tools
+        run: |
+          mkdir -p "$HOME/bin"
+          curl -fsSL https://downloads.arduino.cc/arduino-cli/arduino-cli_1.6.1_Linux_64bit.tar.gz | tar xz -C "$HOME/bin" arduino-cli
+          echo "$HOME/bin" >> "$GITHUB_PATH"
+          export ARDUINO_BOARD_MANAGER_ADDITIONAL_URLS=https://espressif.github.io/arduino-esp32/package_esp32_index.json
+          "$HOME/bin/arduino-cli" core update-index
+          "$HOME/bin/arduino-cli" core install esp32:esp32@4.0.0
+          "$HOME/bin/arduino-cli" lib install M5GFX@0.3.2 WiFiManager@2.0.17
+      - name: Build the examples
+        run: |
+          for sketch in Hello M5CyberNewsWorld; do
+            arduino-cli compile -b esp32:esp32:esp32c6:CDCOnBoot=cdc,PartitionScheme=huge_app --library . "examples/$sketch"
+          done
